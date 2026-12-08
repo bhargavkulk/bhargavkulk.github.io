@@ -9,3 +9,28 @@ To get code actions for completions for things like =induction n with=, you need
 
 1. add =Batteries= to your project.
 2. import =Batteries.CodeActions= at the top of file
+
+* Typeclasses for standard operators
+
+Say we have this ternary boolean type:
+
+#+begin_src lean
+inductive Error where
+  | no
+  | unknown
+  | yes
+deriving DecidableEq, Repr
+
+def Error.or (a b : Error) : Error :=
+  match a, b with
+  | .yes, _ | _, .yes => .yes
+  | .no, .no => .no
+  | _, _ => .unknown
+#+end_src
+
+we could define notation for this, or we could just piggy back off of Lean
+
+#+begin_src lean
+instance : HOr Error Error Error where
+  hOr := Error.or
+#+end_src
