@@ -8,7 +8,7 @@ from pathlib import Path
 parser = argparse.ArgumentParser()
 parser.add_argument('serve_dir')
 parser.add_argument('-w', '--watch', nargs='*', default=[])
-parser.add_argument('-p', '--port', type=int, default=8080)
+parser.add_argument('-p', '--port', type=int, default=8081)
 args = parser.parse_args()
 
 serve_dir: str = args.serve_dir

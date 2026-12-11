@@ -7,28 +7,33 @@
         <title>${title}</title>
         <link rel="me" href="https://mastodon.social/@bhargavkk">
         <link rel="stylesheet" href="/style.css">
+        <script type="module" src="/noise-background.js"></script>
         <%block name="head_extra"></%block>
     </head>
     <body>
-        <nav>
-            <ul>
-                <li><a href="/"><code>/home</code></a></li>
-                <li><a href="/blog"><code>/blog</code></a></li>
-                <li><a href="/garden"><code>/garden</code></a></li>
-                <li><a href="/research"><code>/research</code></a></li>
-                <li><a href="/cv"><code>/cv</code></a></li>
-            </ul>
-        </nav>
-        <main>
-            <h1>${title}</h1>
-            ${self.body()}
-        </main>
-        <hr>
-        <footer>
-            <img loading="lazy" width="88" height="31" fetchpriority="low" src="/images/emacs.gif" style="image-rendering: pixelated"/>
-            <img loading="lazy" width="88" height="31" fetchpriority="low" src="/images/sanehtml.gif" style="image-rendering: pixelated"/>
-            <img loading="lazy" width="88" height="31" fetchpriority="low" src="/images/firefox3.gif" style="image-rendering: pixelated"/>
-            <img loading="lazy" width="80" height="15" fetchpriority="low" src="/images/ccby.png" style="image-rendering: pixelated"/>
-        </footer>
+        <canvas class="noise-background noise-background-left" aria-hidden="true"></canvas>
+        <canvas class="noise-background noise-background-right" aria-hidden="true"></canvas>
+        <div class="page">
+            <nav>
+                <ul>
+                    <li><a href="/"><code>/home</code></a></li>
+                    <li><a href="/blog"><code>/blog</code></a></li>
+                    <li><a href="/garden"><code>/garden</code></a></li>
+                    <li><a href="/research"><code>/research</code></a></li>
+                    <li><a href="/cv"><code>/cv</code></a></li>
+                </ul>
+            </nav>
+            <main>
+                <h1>${title}</h1>
+                ${self.body()}
+            </main>
+            <hr>
+            <footer>
+                <img loading="lazy" width="88" height="31" fetchpriority="low" src="/images/emacs.gif" style="image-rendering: pixelated"/>
+                <img loading="lazy" width="88" height="31" fetchpriority="low" src="/images/sanehtml.gif" style="image-rendering: pixelated"/>
+                <img loading="lazy" width="88" height="31" fetchpriority="low" src="/images/firefox3.gif" style="image-rendering: pixelated"/>
+                <img loading="lazy" width="80" height="15" fetchpriority="low" src="/images/ccby.png" style="image-rendering: pixelated"/>
+            </footer>
+        </div>
     </body>
 </html>
