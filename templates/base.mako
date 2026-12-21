@@ -11,8 +11,7 @@
         <%block name="head_extra"></%block>
     </head>
     <body>
-        <canvas class="noise-background noise-background-left" aria-hidden="true"></canvas>
-        <canvas class="noise-background noise-background-right" aria-hidden="true"></canvas>
+        <canvas class="noise-background" aria-hidden="true"></canvas>
         <div class="page">
             <nav>
                 <ul>
