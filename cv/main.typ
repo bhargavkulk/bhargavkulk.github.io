@@ -64,8 +64,8 @@
 - *Hardware*: Verilog, x86
 #v(0.25em)
 - *Trinity Game Engine*: A game engine and byte code VM for scripting.
-   #link("github.com/bhargavkulk/trinity")[\[source\]]
+   #link("https://github.com/bhargavkulk/trinity")[\[source\]]
 - *Logic in Coq*: Classical propositional logic and natural deduction in
-   Coq/Rocq. #link("github.com/bhargavkulk/logic-in-Coq")[\[source\]]
+   Coq/Rocq. #link("https://github.com/bhargavkulk/logic-in-Coq")[\[source\]]
 - *CheemScheme*: Scheme dialect in C++ with tail recursion and error reporting.
-   #link("github.com/bhargavkulk/cheem-scheme/tree/C%2B%2B")[\[source\]]
+   #link("https://github.com/bhargavkulk/cheem-scheme/tree/C%2B%2B")[\[source\]]
