@@ -1,3 +1,8 @@
+// Safari can run this module before the stylesheet has loaded.
+if (document.readyState !== 'complete') {
+    await new Promise(resolve => window.addEventListener('load', resolve, { once: true }))
+}
+
 const canvas = document.querySelector('.noise-background')
 const context = canvas.getContext('2d')
 const page = document.querySelector('.page')
