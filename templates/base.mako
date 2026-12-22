@@ -11,6 +11,7 @@
         <%block name="head_extra"></%block>
     </head>
     <body>
+        <a class="skip-link" href="#main-content">Skip to content</a>
         <canvas class="noise-background" aria-hidden="true"></canvas>
         <div class="page">
             <nav>
@@ -20,18 +21,19 @@
                     <li><a href="/garden"><code>/garden</code></a></li>
                     <li><a href="/research"><code>/research</code></a></li>
                     <li><a href="/cv"><code>/cv</code></a></li>
+                    <li><button class="motion-toggle" type="button" hidden><code>pause</code></button></li>
                 </ul>
             </nav>
-            <main>
+            <main id="main-content" tabindex="-1">
                 <h1>${title}</h1>
                 ${self.body()}
             </main>
             <hr>
             <footer>
-                <img loading="lazy" width="88" height="31" fetchpriority="low" src="/images/emacs.gif" style="image-rendering: pixelated"/>
-                <img loading="lazy" width="88" height="31" fetchpriority="low" src="/images/sanehtml.gif" style="image-rendering: pixelated"/>
-                <img loading="lazy" width="88" height="31" fetchpriority="low" src="/images/firefox3.gif" style="image-rendering: pixelated"/>
-                <img loading="lazy" width="80" height="15" fetchpriority="low" src="/images/ccby.png" style="image-rendering: pixelated"/>
+                <img alt="" loading="lazy" width="88" height="31" fetchpriority="low" src="/images/emacs.gif" style="image-rendering: pixelated"/>
+                <img alt="" loading="lazy" width="88" height="31" fetchpriority="low" src="/images/sanehtml.gif" style="image-rendering: pixelated"/>
+                <img alt="" loading="lazy" width="88" height="31" fetchpriority="low" src="/images/firefox3.gif" style="image-rendering: pixelated"/>
+                <img alt="Creative Commons Attribution license" loading="lazy" width="80" height="15" fetchpriority="low" src="/images/ccby.png" style="image-rendering: pixelated"/>
             </footer>
         </div>
     </body>

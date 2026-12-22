@@ -141,7 +141,7 @@
 #let resume(body) = [
   #set document(
     author: author,
-    title: author,
+    title: author + " | CV",
   )
 
   #set text(
@@ -160,16 +160,6 @@
     if target() == "html" {
       html.elem("link", attrs: (rel: "stylesheet", href: "fonts/fonts.css"))
       html.style(html-css)
-    }
-  }
-
-  #context {
-    if target() == "html" {
-      html.elem("p", attrs: (class: "pdf-link"))[
-        #html.elem("a", attrs: (href: "cv.pdf"))[CV PDF]
-        ·
-        #html.elem("a", attrs: (href: "resume.pdf"))[Resume PDF]
-      ]
     }
   }
 
@@ -197,7 +187,20 @@
 
   #set list(marker: ([•]))
 
-  #body
+  #context {
+    if target() == "html" {
+      html.elem("main")[
+        #html.elem("p", attrs: (class: "pdf-link"))[
+          #html.elem("a", attrs: (href: "cv.pdf"))[CV PDF]
+          ·
+          #html.elem("a", attrs: (href: "resume.pdf"))[Resume PDF]
+        ]
+        #body
+      ]
+    } else {
+      body
+    }
+  }
 ]
 
 #let cv-only(body) = if sys.inputs.at("resume", default: "false") != "true" {

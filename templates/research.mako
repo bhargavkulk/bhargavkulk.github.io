@@ -15,7 +15,7 @@
   % endif
   % if slides:
     <dt>Slides</dt>
-    <dd><a href="${slides}">${slides}</a></dd>
+    <dd><a href="${slides}" aria-label="${slides} (presentation slides PDF)">${slides}</a></dd>
   % endif
 </dl>
 

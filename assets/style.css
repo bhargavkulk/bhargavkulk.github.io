@@ -21,6 +21,21 @@ body {
     line-height: 1.6;
 }
 
+.skip-link {
+    position: absolute;
+    top: 1rem;
+    left: 1rem;
+    z-index: 2;
+    padding: 0.5rem;
+    background: Canvas;
+    color: CanvasText;
+    transform: translateY(calc(-100% - 1rem));
+}
+
+.skip-link:focus {
+    transform: translateY(0);
+}
+
 .noise-background {
     color: #b0b0b0;
     font-family: var(--mono-fonts);
@@ -48,6 +63,16 @@ body {
     .noise-background {
         display: none;
     }
+
+    .motion-toggle {
+        display: none;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .motion-toggle {
+        display: none;
+    }
 }
 
 nav ul {
@@ -56,10 +81,25 @@ nav ul {
     margin-top: 0;
     display: flex;
     flex-direction: row;
+    flex-wrap: wrap;
 }
 
 nav ul li {
     padding-right: 0.5rem;
+    flex-shrink: 0;
+}
+
+.motion-toggle {
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: inherit;
+    cursor: pointer;
+    font: inherit;
+}
+
+.motion-toggle code {
+    text-decoration: underline;
 }
 
 h1,
@@ -153,6 +193,10 @@ pre code {
     font-size: inherit;
 }
 
+dd a {
+    overflow-wrap: anywhere;
+}
+
 hr {
     border: 0;
     border-top: 2px solid #d9d9d9;
@@ -203,7 +247,7 @@ a:not(.self)::after {
 
 a[href^="https://www.youtube.com/"]::after,
 a[href^="https://youtu.be/"]::after {
-    background: red;
+    background: #ee0000;
     content: "YT";
 }
 
@@ -213,18 +257,18 @@ a[href^="https://github.com/"]::after {
 }
 
 a[href^="https://bsky.app/"]::after {
-    background: #1185fe;
+    background: #0f75e0;
     content: "BS";
 }
 
 a[href^="https://mastodon.social/"]::after {
-    background: #6364ff;
+    background: #6262fb;
     content: "MST";
 }
 
 a[href^="https://en.wikipedia.org/"]::after,
 a[href^="https://de.wikipedia.org/"]::after {
-    background: #939598;
+    background: #757679;
     content: "WIKI";
 }
 

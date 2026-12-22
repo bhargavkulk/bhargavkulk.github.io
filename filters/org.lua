@@ -17,6 +17,18 @@ local links_file = assert(io.open(os.getenv('DENOTE_LINKS'), 'r'))
 local denote_links = json.decode(links_file:read('*a'))['denote-links']
 links_file:close()
 
+local link_badges = {
+  { pattern = '^https://www%.youtube%.com/', site = 'YouTube' },
+  { pattern = '^https://youtu%.be/', site = 'YouTube' },
+  { pattern = '^https://github%.com/', site = 'GitHub' },
+  { pattern = '^https://bsky%.app/', site = 'Bluesky' },
+  { pattern = '^https://mastodon%.social/', site = 'Mastodon' },
+  { pattern = '^https://[a-z]+%.wikipedia%.org/', site = 'Wikipedia' },
+  { pattern = '%.pdf$', site = 'PDF' },
+  { pattern = '^https://arxiv%.org/', site = 'arXiv' },
+  { pattern = '^https://www%.linkedin%.com/', site = 'LinkedIn' },
+}
+
 function Link(el)
   local identifier = el.target:match('^denote:([%w]+)$')
   if identifier and denote_links[identifier] then
@@ -25,6 +37,19 @@ function Link(el)
   end
 
   el.target = org_to_html(el.target)
+  local name = pandoc.utils.stringify(el.content)
+  for _, badge in ipairs(link_badges) do
+    if el.target:match(badge.pattern) then
+      if badge.site == 'PDF' then
+        if not name:lower():match('pdf$') then name = name .. ' (PDF)' end
+      elseif name:lower() ~= badge.site:lower() then
+        name = name .. ' on ' .. badge.site
+      end
+      el.attributes['aria-label'] = name
+      break
+    end
+  end
+
   return el
 end
 
