@@ -5,8 +5,24 @@
     background-color: Canvas;
 }
 
-:target {
+:target:not(#main-content) {
     background: whitesmoke;
+}
+
+.skip-link {
+    position: absolute;
+    z-index: 2;
+    top: 1rem;
+    left: 1rem;
+    padding: 0.5rem 0.75rem;
+    border: 2px solid currentColor;
+    background: Canvas;
+    color: CanvasText;
+    transform: translateY(calc(-100% - 1rem));
+}
+
+.skip-link:focus {
+    transform: translateY(0);
 }
 
 body {
@@ -203,7 +219,7 @@ a:not(.self)::after {
 
 a[href^="https://www.youtube.com/"]::after,
 a[href^="https://youtu.be/"]::after {
-    background: red;
+    background: #ee0000;
     content: "YT" / "";
 }
 
@@ -213,18 +229,18 @@ a[href^="https://github.com/"]::after {
 }
 
 a[href^="https://bsky.app/"]::after {
-    background: #1185fe;
+    background: #0f75e0;
     content: "BS" / "";
 }
 
 a[href^="https://mastodon.social/"]::after {
-    background: #6364ff;
+    background: #6162fa;
     content: "MST" / "";
 }
 
 a[href^="https://en.wikipedia.org/"]::after,
 a[href^="https://de.wikipedia.org/"]::after {
-    background: #939598;
+    background: #757679;
     content: "WIKI" / "";
 }
 
@@ -262,7 +278,7 @@ a[href^="https://www.linkedin.com/"]::after {
         color: #555555;
     }
 
-    :target,
+    :target:not(#main-content),
     aside {
         background: #303030;
     }
