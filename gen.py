@@ -2,7 +2,6 @@ import json
 from pathlib import Path
 
 import ninja_syntax
-from ninja_syntax import Rule
 
 # TODO make ninja_syntax.py work with Path
 
@@ -17,30 +16,13 @@ DENOTE_LINKS = CACHE / 'denote-links.json'
 
 
 # - File format config -----------------------------------------------------------------------------
-# Every file format must generate metadata, but some may not generate HTML fragments
-FILE_FORMATS = {
-    '.org': {
-        'fragment': Rule(
-            gen,
-            'org_fragment',
-            f'pandoc -f org+smart --shift-heading-level-by=1 --syntax-highlighting default -t html --mathml --metadata-file {DENOTE_LINKS} --lua-filter filters/org.lua $in -o $out',
-            implicit=['filters/org.lua', str(DENOTE_LINKS)],
-        ),
-        'metadata': Rule(
-            gen,
-            'org_mdata',
-            'pandoc -f org+smart --lua-filter filters/org-metadata.lua $in > $out',
-            implicit='filters/org-metadata.lua',
-        ),
-    },
-    '.json': {
-        'metadata': Rule(
-            gen,
-            'json_mdata',
-            'cp $in $out',
-        ),
-    },
-}
+gen.rule('copy', 'cp $in $out')
+gen.rule(
+    'org',
+    f'DENOTE_LINKS={DENOTE_LINKS} pandoc -f org+smart --shift-heading-level-by=1 '
+    '--syntax-highlighting default -t html --mathml --lua-filter filters/org.lua $in -o $out',
+    restat=True,
+)
 
 # - Collections config -----------------------------------------------------------------------------
 COLLECTIONS = {
@@ -91,22 +73,21 @@ gen.build(
 )
 
 
-# ASSUMES path.suffix is arleady in FILE_FORMATS
-def is_fraggable(extn: str) -> bool:
-    return 'fragment' in FILE_FORMATS[extn]
-
-
 # - Build cache ------------------------------------------------------------------------------------
 for source in content_files:
-    if source.suffix not in FILE_FORMATS:
-        raise ValueError(f'Unknown content file format {source.suffix}.')
-
     mdata = (CACHE / source.relative_to(CONTENT)).with_suffix('.json')
-    FILE_FORMATS[source.suffix]['metadata'].build(str(mdata), str(source))
-
-    if is_fraggable(source.suffix):
-        frag = mdata.with_suffix('.html')
-        FILE_FORMATS[source.suffix]['fragment'].build(str(frag), str(source))
+    if source.suffix == '.org':
+        gen.build(
+            str(mdata.with_suffix('.html')),
+            'org',
+            str(source),
+            implicit=['filters/org.lua', str(DENOTE_LINKS)],
+            implicit_outputs=str(mdata),
+        )
+    elif source.suffix == '.json':
+        gen.build(str(mdata), 'copy', str(source))
+    else:
+        raise ValueError(f'Unknown content file format {source.suffix}.')
 
 # - Generate collection indices --------------------------------------------------------------------
 gen.rule(
@@ -170,7 +151,7 @@ for source in content_files:
         *templates,
         *collection_indices,
     ]
-    if is_fraggable(source.suffix):
+    if source.suffix == '.org':
         fragment = mdata.with_suffix('.html')
         variables['fragment'] = f'--fragment {fragment}'
         implicit.append(str(fragment))
@@ -208,7 +189,7 @@ gen.rule(
 blog_fragments = [
     str((CACHE / source.relative_to(CONTENT)).with_suffix('.html'))
     for source in content_files
-    if source.parent == CONTENT / 'blog' and is_fraggable(source.suffix)
+    if source.parent == CONTENT / 'blog' and source.suffix == '.org'
 ]
 gen.build(
     ['www/blog_index_atom.xml', 'www/blog_index_rss.xml'],
@@ -218,18 +199,9 @@ gen.build(
 )
 
 # Copy assets
-gen.rule(
-    'copy_asset',
-    'cp $in $out',
-)
-
 for source in ASSETS.rglob('*'):
     if source.is_file():
         out = Path('www') / source.relative_to(ASSETS)
-        gen.build(
-            str(out),
-            'copy_asset',
-            str(source),
-        )
+        gen.build(str(out), 'copy', str(source))
 
 gen.close()
