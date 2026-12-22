@@ -1,12 +1,16 @@
 #let author = "Bhargav Kulkarni"
 
 #let html-css = ```css
+  @media screen and (prefers-color-scheme: dark) {
+    :root {
+      color-scheme: dark;
+    }
+  }
   body {
     box-sizing: border-box;
     max-width: 800px;
     margin: 0 auto;
     padding: 1rem;
-    color: #000;
     font-family: "CharisW", serif;
     font-size: 11pt;
     line-height: 1.15;

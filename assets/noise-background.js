@@ -3,6 +3,7 @@ const context = canvas.getContext('2d')
 const page = document.querySelector('.page')
 const desktop = window.matchMedia('(min-width: 841px)')
 const motionPreference = window.matchMedia('(prefers-reduced-motion: reduce)')
+const darkMode = window.matchMedia('(prefers-color-scheme: dark)')
 const characters = '  .:-='
 const fontSize = 12
 const font = `${fontSize}px monospace`
@@ -10,9 +11,6 @@ const speed = 2
 const scaleX = 3.45
 const scaleY = 2
 const frameInterval = 1000 / 30
-const dotColor = getComputedStyle(document.documentElement)
-    .getPropertyValue('--dot-color')
-    .trim()
 
 let noise3D
 let currentFrame = 0
@@ -47,7 +45,7 @@ function resizeCanvas() {
     context.setTransform(backingWidth / width, 0, 0, backingHeight / height, 0, 0)
     context.font = font
     context.textBaseline = 'alphabetic'
-    context.fillStyle = dotColor
+    context.fillStyle = getComputedStyle(canvas).color
 
     const metrics = context.measureText('M')
     cellWidth = metrics.width
@@ -148,6 +146,7 @@ function handleBackgroundChange() {
 }
 
 window.addEventListener('resize', resizeBackground, { passive: true })
+darkMode.addEventListener('change', resizeBackground)
 desktop.addEventListener('change', handleBackgroundChange)
 motionPreference.addEventListener('change', handleBackgroundChange)
 document.addEventListener('visibilitychange', handleBackgroundChange)

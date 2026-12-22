@@ -2,9 +2,7 @@
 
 :root {
     isolation: isolate;
-    background-color: var(--background-color);
-    --background-color: #000000;
-    --dot-color: #ffffff;
+    background-color: Canvas;
     --heading-fonts:
         "Cooper Hewitt", "Anek Kannada", "Anek Devanagari", sans-serif;
     --body-fonts: "CharisW", "Anek Kannada", "Anek Devanagari", serif;
@@ -26,6 +24,7 @@ body {
 }
 
 .noise-background {
+    color: #b0b0b0;
     position: fixed;
     z-index: 0;
     inset: 0;
@@ -39,7 +38,7 @@ body {
     position: relative;
     z-index: 1;
     box-sizing: border-box;
-    background: #ffffff;
+    background: Canvas;
     max-width: 800px;
     min-height: 100dvh;
     margin: 0 auto;
@@ -123,10 +122,19 @@ time {
     font-family: monospace;
 }
 
+hr {
+    border: 0;
+    border-top: 2px solid #d9d9d9;
+}
+
+.marquee,
+.alert {
+    background-color: #fff7c2;
+}
+
 .marquee {
     overflow: hidden;
     white-space: nowrap;
-    background-color: #fbec5d;
     margin-block: 0 1rem;
 }
 
@@ -138,7 +146,6 @@ time {
 }
 
 .alert {
-    background-color: #fbec5d;
     display: block;
     overflow: hidden;
     padding-inline: 0.75rem;
@@ -211,6 +218,30 @@ a[href^="https://www.linkedin.com/"]::after {
 
     to {
         transform: translateX(-100%);
+    }
+}
+
+@media screen and (prefers-color-scheme: dark) {
+    :root {
+        color-scheme: dark;
+    }
+
+    .noise-background {
+        color: #555555;
+    }
+
+    :target,
+    aside {
+        background: #303030;
+    }
+
+    hr {
+        border-top-color: #3a3a3a;
+    }
+
+    .marquee,
+    .alert {
+        background-color: #302008;
     }
 }
 
