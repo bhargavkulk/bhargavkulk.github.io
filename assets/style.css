@@ -5,8 +5,24 @@
     background-color: Canvas;
 }
 
-:target {
+:target:not(#main-content) {
     background: whitesmoke;
+}
+
+.skip-link {
+    position: absolute;
+    z-index: 2;
+    top: 1rem;
+    left: 1rem;
+    padding: 0.5rem 0.75rem;
+    border: 2px solid currentColor;
+    background: Canvas;
+    color: CanvasText;
+    transform: translateY(calc(-100% - 1rem));
+}
+
+.skip-link:focus {
+    transform: translateY(0);
 }
 
 body {
@@ -262,7 +278,7 @@ a[href^="https://www.linkedin.com/"]::after {
         color: #555555;
     }
 
-    :target,
+    :target:not(#main-content),
     aside {
         background: #303030;
     }

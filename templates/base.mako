@@ -13,6 +13,7 @@
     <body>
         <canvas class="noise-background" aria-hidden="true"></canvas>
         <div class="page">
+            <a class="skip-link" href="#main-content">Skip to main content</a>
             <nav>
                 <ul>
                     <li><a href="/"><code>/home</code></a></li>
@@ -22,7 +23,7 @@
                     <li><a href="/cv"><code>/cv</code></a></li>
                 </ul>
             </nav>
-            <main>
+            <main id="main-content" tabindex="-1">
                 <h1>${title}</h1>
                 ${self.body()}
             </main>
