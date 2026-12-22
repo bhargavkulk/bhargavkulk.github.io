@@ -1,46 +1,23 @@
 import argparse
 import json
-from dataclasses import dataclass
 from pathlib import Path
+from zoneinfo import ZoneInfo
 
 from feedgen.feed import FeedGenerator
+from date_utils import parse_org_date
 
-
-@dataclass
-class Args:
-    index: Path
-    fragments: Path
-    output: Path
-
-
-def existing_path(input: str) -> Path:
-    path = Path(input)
-    if not path.exists():
-        raise argparse.ArgumentTypeError(f'{input} does not exist')
-    return path
-
-
-def is_a_dir(input: str) -> Path:
-    path = existing_path(input)
-    if not path.is_dir():
-        raise argparse.ArgumentTypeError(f'{input} is not a directory')
-    return path
-
-
-def parse_args() -> Args:
-    parser = argparse.ArgumentParser()
-    parser.add_argument('index', type=existing_path)
-    parser.add_argument('fragments', type=is_a_dir)
-    parser.add_argument('output', type=Path)
-
-    return Args(**vars(parser.parse_args()))
+INDIA = ZoneInfo('Asia/Kolkata')
 
 
 URL = 'https://bhargavkulk.github.io/'
 
 
 def main():
-    args = parse_args()
+    parser = argparse.ArgumentParser()
+    parser.add_argument('index', type=Path)
+    parser.add_argument('fragments', type=Path)
+    parser.add_argument('output', type=Path)
+    args = parser.parse_args()
     with args.index.open('rb') as fp:
         index: list[dict] = json.load(fp)
     fg = FeedGenerator()
@@ -50,10 +27,14 @@ def main():
     fg.link(href=URL, rel='alternate')
     fg.author({'name': 'Bhargav Kulkarni', 'email': 'bhargavkishork@gmail.com'})
     for entry in index:
-        feed_entry = fg.add_entry()
+        feed_entry = fg.add_entry(order='append')
         feed_entry.id(URL + entry['path'])
         feed_entry.title(entry['title'])
         feed_entry.link(href=URL + entry['path'])
+        if entry.get('date'):
+            published = parse_org_date(entry['date']).replace(tzinfo=INDIA)
+            feed_entry.published(published)
+            feed_entry.updated(published)
 
         post_html = args.fragments.joinpath(entry['path']).read_text(encoding='utf-8')
         feed_entry.content(post_html, type='CDATA')

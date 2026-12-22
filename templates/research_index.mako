@@ -4,7 +4,7 @@ from date_utils import parse_org_date
 %>
 
 <table>
-% for entry in sorted(research_index, key=lambda entry: parse_org_date(entry['date']), reverse=True):
+% for entry in research_index:
   <tr>
     <td>
       ${entry['conf']}

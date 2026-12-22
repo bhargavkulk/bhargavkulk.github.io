@@ -1,7 +1,5 @@
 <%inherit file="base.mako"/>
 <%!
-from datetime import datetime
-
 from date_utils import format_date_attr, parse_org_date
 %>
 
@@ -11,7 +9,7 @@ from date_utils import format_date_attr, parse_org_date
 </div>
 
 <table>
-% for entry in sorted(blog_index, key=lambda entry: parse_org_date(entry['date']) if entry.get('date') else datetime.min, reverse=True):
+% for entry in blog_index:
   <tr>
     <td>
       % if entry.get('date'):

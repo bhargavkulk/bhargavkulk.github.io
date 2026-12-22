@@ -148,7 +148,7 @@ for collection, config in COLLECTIONS.items():
         str(CACHE / f'{collection}_index.json'),
         'collection_index',
         collection_metadatas,
-        implicit='scripts/generate_index.py',
+        implicit=['scripts/generate_index.py', 'scripts/date_utils.py'],
     )
     collection_indices.append(str(CACHE / f'{collection}_index.json'))
 
@@ -214,7 +214,7 @@ gen.build(
     ['www/blog_index_atom.xml', 'www/blog_index_rss.xml'],
     'blog_feed',
     'cache/blog_index.json',
-    implicit=['scripts/generate_feed.py', *blog_fragments],
+    implicit=['scripts/generate_feed.py', 'scripts/date_utils.py', *blog_fragments],
 )
 
 # Copy assets
