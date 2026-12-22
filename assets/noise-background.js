@@ -6,6 +6,7 @@ if (document.readyState !== 'complete') {
 const canvas = document.querySelector('.noise-background')
 const context = canvas.getContext('2d')
 const page = document.querySelector('.page')
+const motionToggle = document.querySelector('.motion-toggle')
 const desktop = window.matchMedia('(min-width: 841px)')
 const motionPreference = window.matchMedia('(prefers-reduced-motion: reduce)')
 const darkMode = window.matchMedia('(prefers-color-scheme: dark)')
@@ -22,6 +23,7 @@ let currentFrame = 0
 let lastFrameTime = 0
 let animationFrameId = 0
 let generation = 0
+let userPaused = false
 let width = 0
 let height = 0
 let cellWidth = 0
@@ -94,6 +96,14 @@ function draw(frame) {
     drawGutter(frame, pageRight, width - pageRight, 'left')
 }
 
+function updateMotionToggle() {
+    const action = userPaused ? 'Resume' : 'Pause'
+    motionToggle.hidden = !desktop.matches || motionPreference.matches
+    motionToggle.querySelector('.motion-toggle-icon').textContent = userPaused ? '▶' : '⏸'
+    motionToggle.querySelector('.motion-toggle-label').textContent = `${action} background`
+    motionToggle.setAttribute('aria-label', `${action} background animation`)
+}
+
 function stopAnimation() {
     if (!animationFrameId) return
     cancelAnimationFrame(animationFrameId)
@@ -102,7 +112,7 @@ function stopAnimation() {
 
 function animate(timestamp) {
     animationFrameId = 0
-    if (!desktop.matches || motionPreference.matches || document.hidden) return
+    if (!desktop.matches || motionPreference.matches || document.hidden || userPaused) return
 
     if (timestamp - lastFrameTime >= frameInterval) {
         currentFrame++
@@ -116,6 +126,7 @@ function animate(timestamp) {
 async function syncBackground() {
     const currentGeneration = ++generation
     stopAnimation()
+    updateMotionToggle()
 
     if (!desktop.matches) {
         canvas.width = 0
@@ -136,7 +147,7 @@ async function syncBackground() {
     resizeCanvas()
     draw(currentFrame)
 
-    if (!motionPreference.matches) {
+    if (!motionPreference.matches && !userPaused) {
         lastFrameTime = performance.now()
         animationFrameId = requestAnimationFrame(animate)
     }
@@ -157,5 +168,9 @@ darkMode.addEventListener('change', resizeBackground)
 desktop.addEventListener('change', handleBackgroundChange)
 motionPreference.addEventListener('change', handleBackgroundChange)
 document.addEventListener('visibilitychange', handleBackgroundChange)
+motionToggle.addEventListener('click', () => {
+    userPaused = !userPaused
+    handleBackgroundChange()
+})
 
 handleBackgroundChange()
