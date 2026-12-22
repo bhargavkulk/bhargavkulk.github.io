@@ -25,8 +25,7 @@ Institute of Technology and Sciences]].
 There I worked with Prof.
 Anup Basil Mathew on adapting the Rocq interactive theorem prover in an educational environment.
 
-I am currently interning at Adobe, and have interned at the NASA Langley Formal Methods Group in the
-past.
+I have interned at Adobe and the NASA Langley Formal Methods Group in the past.
 
 I am part of the vibrant [[https://pl.cs.utah.edu/][PLUtah]] community.
 
