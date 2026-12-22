@@ -24,10 +24,9 @@ let height = 0
 let cellWidth = 0
 let lineHeight = 0
 let baselineOffset = 0
-let columns = 0
 let rows = 0
-let pageStartColumn = 0
-let pageEndColumn = 0
+let pageLeft = 0
+let pageRight = 0
 
 function simplex(nx, ny, frame) {
     const time = frame * speed * 0.001
@@ -45,7 +44,7 @@ function resizeCanvas() {
     if (canvas.width !== backingWidth) canvas.width = backingWidth
     if (canvas.height !== backingHeight) canvas.height = backingHeight
 
-    context.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0)
+    context.setTransform(backingWidth / width, 0, 0, backingHeight / height, 0, 0)
     context.font = font
     context.textBaseline = 'alphabetic'
     context.fillStyle = dotColor
@@ -56,16 +55,17 @@ function resizeCanvas() {
     const descent = metrics.fontBoundingBoxDescent ?? fontSize * 0.2
     lineHeight = Math.ceil(ascent + descent + 2)
     baselineOffset = (lineHeight - ascent - descent) / 2 + ascent
-    columns = Math.ceil(width / cellWidth)
     rows = Math.ceil(height / lineHeight)
 
     const pageBounds = page.getBoundingClientRect()
-    pageStartColumn = Math.max(0, Math.ceil(pageBounds.left / cellWidth))
-    pageEndColumn = Math.min(columns, Math.ceil(pageBounds.right / cellWidth))
+    pageLeft = pageBounds.left - bounds.left
+    pageRight = pageBounds.right - bounds.left
 }
 
-function draw(frame) {
-    context.clearRect(0, 0, width, height)
+function drawGutter(frame, edge, gutterWidth, align) {
+    const columns = Math.ceil(gutterWidth / cellWidth)
+    const start = align === 'right' ? edge - columns * cellWidth : edge
+    context.textAlign = align
 
     for (let row = 0; row < rows; row++) {
         const py = row * lineHeight
@@ -73,19 +73,22 @@ function draw(frame) {
         let text = ''
 
         for (let column = 0; column < columns; column++) {
-            if (column >= pageStartColumn && column < pageEndColumn) {
-                text += ' '
-                continue
-            }
-
-            const value = simplex(column / columns, ny, frame)
+            const x = start + (column + 0.5) * cellWidth
+            const value = simplex(x / width, ny, frame)
             const level = Math.max(0, Math.min(1, (value + 1) / 2))
             const index = Math.min(characters.length - 1, Math.floor(level * characters.length))
             text += characters[index]
         }
 
-        context.fillText(text, 0, py + baselineOffset)
+        context.fillText(text, edge, py + baselineOffset)
     }
+}
+
+function draw(frame) {
+    context.clearRect(0, 0, width, height)
+    // Keep partial cells at the viewport edges, away from the article.
+    drawGutter(frame, pageLeft, pageLeft, 'right')
+    drawGutter(frame, pageRight, width - pageRight, 'left')
 }
 
 function stopAnimation() {
