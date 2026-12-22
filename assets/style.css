@@ -204,43 +204,43 @@ a:not(.self)::after {
 a[href^="https://www.youtube.com/"]::after,
 a[href^="https://youtu.be/"]::after {
     background: red;
-    content: "YT";
+    content: "YT" / "";
 }
 
 a[href^="https://github.com/"]::after {
     background: black;
-    content: "GH";
+    content: "GH" / "";
 }
 
 a[href^="https://bsky.app/"]::after {
     background: #1185fe;
-    content: "BS";
+    content: "BS" / "";
 }
 
 a[href^="https://mastodon.social/"]::after {
     background: #6364ff;
-    content: "MST";
+    content: "MST" / "";
 }
 
 a[href^="https://en.wikipedia.org/"]::after,
 a[href^="https://de.wikipedia.org/"]::after {
     background: #939598;
-    content: "WIKI";
+    content: "WIKI" / "";
 }
 
 a[href$=".pdf"]::after {
     background: navy;
-    content: "PDF";
+    content: "PDF" / "";
 }
 
 a[href^="https://arxiv.org/"]::after {
     background: #b31b1b;
-    content: "AR";
+    content: "AR" / "";
 }
 
 a[href^="https://www.linkedin.com/"]::after {
     background: #0a66c2;
-    content: "LI";
+    content: "LI" / "";
 }
 
 @keyframes marquee {
