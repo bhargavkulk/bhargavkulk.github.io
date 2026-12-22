@@ -53,6 +53,7 @@ jobs:
         run: |
           rm -rf www/cv
           mkdir -p www/cv
+          rsync -a --exclude='*.ttf' --exclude='*.otf' cv/fonts www/cv/
           typst compile --font-path cv/fonts cv/main.typ www/cv/cv.pdf
           typst compile --input resume=true --font-path cv/fonts cv/main.typ www/cv/resume.pdf
           typst compile --features html --format html --font-path cv/fonts cv/main.typ www/cv/index.html

@@ -1,0 +1,32 @@
+/* Web fonts for the HTML CV, kept separate from the site's fonts. */
+@font-face {
+    font-family: CharisW;
+    font-weight: 400;
+    src: url('Charis/Charis-Regular.woff2') format('woff2');
+}
+
+@font-face {
+    font-family: CharisW;
+    font-weight: 400;
+    font-style: italic;
+    src: url('Charis/Charis-Italic.woff2') format('woff2');
+}
+
+@font-face {
+    font-family: CharisW;
+    font-weight: 700;
+    src: url('Charis/Charis-Bold.woff2') format('woff2');
+}
+
+@font-face {
+    font-family: "Cooper Hewitt";
+    font-weight: 400;
+    src: url('CooperHewitt/CooperHewitt-Book.woff') format('woff');
+}
+
+@font-face {
+    font-family: "Fira Mono";
+    font-weight: 400;
+    font-display: swap;
+    src: url('FiraMono/FiraMono-Regular.woff2') format('woff2');
+}

@@ -158,7 +158,7 @@
 
   #context {
     if target() == "html" {
-      html.elem("link", attrs: (rel: "stylesheet", href: "/fonts.css"))
+      html.elem("link", attrs: (rel: "stylesheet", href: "fonts/fonts.css"))
       html.style(html-css)
     }
   }

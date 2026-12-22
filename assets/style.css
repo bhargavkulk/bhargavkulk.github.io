@@ -3,9 +3,6 @@
 :root {
     isolation: isolate;
     background-color: Canvas;
-    --heading-fonts:
-        "Cooper Hewitt", "Anek Kannada", "Anek Devanagari", sans-serif;
-    --body-fonts: "CharisW", "Anek Kannada", "Anek Devanagari", serif;
 }
 
 :target {
