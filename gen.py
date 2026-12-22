@@ -19,20 +19,6 @@ DENOTE_LINKS = CACHE / 'denote-links.json'
 # - File format config -----------------------------------------------------------------------------
 # Every file format must generate metadata, but some may not generate HTML fragments
 FILE_FORMATS = {
-    '.dj': {
-        'fragment': Rule(
-            gen,
-            'dj_fragment',
-            'pandoc -f djot -t html --mathml --lua-filter filters/djot.lua $in -o $out',
-            implicit='filters/djot.lua',
-        ),
-        'metadata': Rule(
-            gen,
-            'dj_mdata',
-            'pandoc -f djot --lua-filter filters/djot-metadata.lua $in > $out',
-            implicit='filters/djot-metadata.lua',
-        ),
-    },
     '.org': {
         'fragment': Rule(
             gen,
@@ -51,7 +37,7 @@ FILE_FORMATS = {
         'metadata': Rule(
             gen,
             'json_mdata',
-            'uv run scripts/copy_file.py $in $out',
+            'cp $in $out',
         ),
     },
 }
@@ -234,7 +220,7 @@ gen.build(
 # Copy assets
 gen.rule(
     'copy_asset',
-    'mkdir -p $dir && cp $in $out',
+    'cp $in $out',
 )
 
 for source in ASSETS.rglob('*'):
@@ -244,7 +230,6 @@ for source in ASSETS.rglob('*'):
             str(out),
             'copy_asset',
             str(source),
-            variables={'dir': str(out.parent)},
         )
 
 gen.close()
