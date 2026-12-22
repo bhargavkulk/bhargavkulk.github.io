@@ -1,4 +1,5 @@
 import json
+import re
 from pathlib import Path
 
 import ninja_syntax
@@ -10,7 +11,6 @@ gen = ninja_syntax.Writer(open('build.ninja', 'w'))
 # - General config -----------------------------------------------------------------------------------------
 CONTENT = Path('content/')
 CACHE = Path('cache/')
-TEMPLATES = Path('templates/')
 ASSETS = Path('assets/')
 DENOTE_LINKS = CACHE / 'denote-links.json'
 
@@ -42,50 +42,77 @@ SILOS = {
 
 
 # - Common data and functions ----------------------------------------------------------------------
-content_files = [
+def write_json(path: Path, data: dict) -> None:
+    contents = json.dumps(data, sort_keys=True).encode()
+    if not path.exists() or path.read_bytes() != contents:
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_bytes(contents)
+
+
+content_files = sorted(
     path
     for path in CONTENT.rglob('*')
     if path.is_file() and not path.name.startswith('.')
-]
-templates = [str(path) for path in TEMPLATES.iterdir()]
-
-
-gen.rule(
-    'denote_links',
-    f'uv run scripts/generate_denote_links.py $out {CONTENT} $in',
 )
 
-denote_sources = []
+links = {}
 for silo in SILOS:
     silo_dir = CONTENT / silo
     if not silo_dir.is_dir():
         raise ValueError(f'Denote silo {silo_dir} does not exist.')
 
-    denote_sources.extend(
-        str(source) for source in content_files if source.parent == silo_dir
-    )
+    for source in content_files:
+        if source.parent != silo_dir:
+            continue
+        match = re.match(r'^(\d{8}T\d{6})(?:--|$)', source.stem)
+        if match:
+            identifier = match.group(1)
+            if identifier in links:
+                raise ValueError(f'Duplicate Denote identifier {identifier}.')
+            links[identifier] = (
+                '/' + source.relative_to(CONTENT).with_suffix('.html').as_posix()
+            )
 
-gen.build(
-    str(DENOTE_LINKS),
-    'denote_links',
-    sorted(denote_sources),
-    implicit='scripts/generate_denote_links.py',
-)
+write_json(DENOTE_LINKS, {'denote-links': links})
 
 
 # - Build cache ------------------------------------------------------------------------------------
+gen.rule(
+    'fill_template',
+    'uv run python scripts/fill_template.py $out $in',
+    depfile='$out.d',
+    deps='gcc',
+)
+
+
+def render(metadata: Path, extra: Path | None = None) -> None:
+    page = Path('www') / metadata.relative_to(CACHE).with_suffix('.html')
+    inputs = [str(metadata)]
+    if extra is not None:
+        inputs.append(str(extra))
+    gen.build(
+        str(page),
+        'fill_template',
+        inputs,
+        implicit=['scripts/fill_template.py', 'scripts/date_utils.py'],
+    )
+
+
 for source in content_files:
     mdata = (CACHE / source.relative_to(CONTENT)).with_suffix('.json')
     if source.suffix == '.org':
+        fragment = mdata.with_suffix('.html')
         gen.build(
-            str(mdata.with_suffix('.html')),
+            str(fragment),
             'org',
             str(source),
             implicit=['filters/org.lua', str(DENOTE_LINKS)],
             implicit_outputs=str(mdata),
         )
+        render(mdata, fragment)
     elif source.suffix == '.json':
         gen.build(str(mdata), 'copy', str(source))
+        render(mdata)
     else:
         raise ValueError(f'Unknown content file format {source.suffix}.')
 
@@ -96,7 +123,6 @@ gen.rule(
 )
 
 # ASSUMES collections are flat, i.e. no folders within a collection
-collection_indices = []
 for collection, config in COLLECTIONS.items():
     collection_dir = CONTENT / collection
     # If declared in config, collection folder MUST exist
@@ -106,7 +132,6 @@ for collection, config in COLLECTIONS.items():
         )
 
     cache_dir = CACHE / collection
-    cache_dir.mkdir(parents=True, exist_ok=True)
     collection_metadata = {
         'title': config['title'],
         'template': config['template'],
@@ -114,72 +139,22 @@ for collection, config in COLLECTIONS.items():
         'link': f'/{collection}/index.html',
         'slug': 'index',
     }
-    (cache_dir / 'index.json').write_text(
-        json.dumps(collection_metadata),
-        encoding='utf-8',
-    )
+    index_metadata = cache_dir / 'index.json'
+    write_json(index_metadata, collection_metadata)
 
-    # Collect all corresponding metadatas of the files in the collcetion
+    index = CACHE / f'{collection}_index.json'
     collection_metadatas = [
         str((cache_dir / path.name).with_suffix('.json'))
-        for path in collection_dir.iterdir()
-        if path.is_file()
+        for path in content_files
+        if path.parent == collection_dir
     ]
     gen.build(
-        str(CACHE / f'{collection}_index.json'),
+        str(index),
         'collection_index',
         collection_metadatas,
         implicit=['scripts/generate_index.py', 'scripts/date_utils.py'],
     )
-    collection_indices.append(str(CACHE / f'{collection}_index.json'))
-
-# - Fill templates ---------------------------------------------------------------------------------
-gen.rule(
-    'fill_template',
-    'uv run python scripts/fill_template.py $in templates $out $extra $fragment',
-)
-
-for source in content_files:
-    mdata = (CACHE / source.relative_to(CONTENT)).with_suffix('.json')
-    page = Path('www') / source.relative_to(CONTENT).with_suffix('.html')
-    variables: dict[str, str | list[str] | None] = {
-        'extra': collection_indices,
-    }
-    implicit = [
-        'scripts/fill_template.py',
-        'scripts/date_utils.py',
-        *templates,
-        *collection_indices,
-    ]
-    if source.suffix == '.org':
-        fragment = mdata.with_suffix('.html')
-        variables['fragment'] = f'--fragment {fragment}'
-        implicit.append(str(fragment))
-
-    gen.build(
-        str(page),
-        'fill_template',
-        str(mdata),
-        implicit=implicit,
-        variables=variables,
-    )
-
-# Fill collection index templates ------------------------------------------------------------------
-for collection in COLLECTIONS:
-    mdata = CACHE / collection / 'index.json'
-    page = Path('www') / collection / 'index.html'
-    gen.build(
-        str(page),
-        'fill_template',
-        str(mdata),
-        implicit=[
-            'scripts/fill_template.py',
-            'scripts/date_utils.py',
-            *templates,
-            *collection_indices,
-        ],
-        variables={'extra': collection_indices},
-    )
+    render(index_metadata, index)
 
 # Blog feeds
 gen.rule(
