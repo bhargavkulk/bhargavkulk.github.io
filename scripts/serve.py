@@ -1,5 +1,6 @@
 import argparse
 import subprocess
+import sys
 import threading
 import time
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
@@ -28,38 +29,39 @@ def run_server():
     server.serve_forever()
 
 
-def get_mtimes():
-    mtimes: dict[str, float] = dict()
-    watch_paths = [Path(w) for w in watch_dirs]
-
-    for watch_path in watch_paths:
-        if not watch_path.exists():
-            raise ValueError(f'"{watch_path}" does not exist')
-
-        if watch_path.is_dir():
-            files = [w for w in watch_path.rglob('*') if not w.is_dir()]
-            for file in files:
-                if file.name.startswith('.#'):
-                    continue
-                try:
-                    mtimes[str(file)] = file.stat().st_mtime
-                except PermissionError:
-                    continue
-        else:
+def get_mtimes() -> dict[Path, int]:
+    mtimes = {}
+    for root in map(Path, watch_dirs):
+        files = root.rglob('*') if root.is_dir() else [root]
+        for file in files:
+            if file.name.startswith('.#') or '__pycache__' in file.parts:
+                continue
             try:
-                mtimes[str(watch_path)] = watch_path.stat().st_mtime
-            except PermissionError:
-                pass
-
+                if file.is_file():
+                    mtimes[file] = file.stat().st_mtime_ns
+            except (FileNotFoundError, PermissionError):
+                continue
     return mtimes
 
 
-subprocess.run(['ninja'])
+def rebuild(regenerate: bool) -> bool:
+    try:
+        if regenerate:
+            subprocess.run([sys.executable, 'gen.py'], check=True)
+        subprocess.run(['ninja'], check=True)
+        if regenerate:
+            subprocess.run(['ninja', '-t', 'cleandead'], check=True)
+    except subprocess.CalledProcessError:
+        print('Build failed; will retry after the next change.')
+        return False
+    return True
+
+
+last_mtimes = get_mtimes()
+built = rebuild(regenerate=True)
 
 server_thread = threading.Thread(target=run_server, daemon=True)
 server_thread.start()
-
-last_mtimes = get_mtimes()
 
 try:
     while True:
@@ -68,7 +70,15 @@ try:
 
         if current_mtimes != last_mtimes:
             print('\nChange detected! Rebuilding...')
-            subprocess.run(['ninja'])
+            regenerate = (
+                not built
+                or current_mtimes.keys() != last_mtimes.keys()
+                or any(
+                    current_mtimes.get(path) != last_mtimes.get(path)
+                    for path in (Path('gen.py'), Path('ninja_syntax.py'))
+                )
+            )
             last_mtimes = current_mtimes
+            built = rebuild(regenerate)
 except KeyboardInterrupt:
     print('\nStopping server...')
