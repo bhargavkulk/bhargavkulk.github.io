@@ -18,6 +18,7 @@ body {
     hyphens: auto;
     min-height: 100dvh;
     font-family: var(--body-fonts);
+    line-height: 1.6;
 }
 
 .noise-background {
@@ -69,7 +70,7 @@ h5,
 h6 {
     font-family: var(--heading-fonts);
     font-weight: normal;
-    /* line-height: 1.25; */
+    line-height: 1.2;
     text-align: left;
     /* margin-inline: 0; */
 }
@@ -108,12 +109,35 @@ dt {
 
 aside {
     float: right;
-    width: 30%;
-    margin-left: 20px;
-    font-size: 0.9em;
+    box-sizing: border-box;
+    width: 35%;
+    margin: 0 0 0.5rem 1.5rem;
+    padding: 0.75rem 1rem;
     background-color: #eee;
-    padding-left: 10px;
-    padding-right: 10px;
+    font-size: 0.9em;
+}
+
+aside > :first-child {
+    margin-top: 0;
+}
+
+aside > :last-child {
+    margin-bottom: 0;
+}
+
+@media (max-width: 600px) {
+    aside {
+        float: none;
+        width: auto;
+        margin: 1rem 0;
+    }
+}
+
+/* Inline text of another size or height must not push lines apart. */
+sup,
+sub,
+:not(pre) > code {
+    line-height: 0;
 }
 
 pre,
@@ -122,6 +146,7 @@ time,
 .subtitle a {
     font-family: var(--mono-fonts);
     font-size: 0.875em;
+    overflow-wrap: anywhere;
 }
 
 pre code {
@@ -167,6 +192,7 @@ a:not(.self)::after {
     display: inline-block;
     color: white;
     font-size: x-small;
+    line-height: 1.2;
     margin-left: 4px;
     padding: 1px;
     font-family: system-ui;
