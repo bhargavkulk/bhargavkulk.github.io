@@ -8,7 +8,7 @@ Once you learn to read, you will be forever free.\\
 -- /Frederick Douglass/
 #+end_quote
 
-#+attr_html: :class me :width 165px
+#+attr_html: :class me :width 165px :alt Bhargav Kulkarni wearing a sun hat and sunglasses by a river
 [[/images/bhargav.jpg]]
 
 Hi, I am Bhargav Kulkarni (bhārgav/भार्गव/ಭಾರ್ಗವ್)!

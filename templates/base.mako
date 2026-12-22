@@ -13,6 +13,7 @@
     <body>
         <canvas class="noise-background" aria-hidden="true"></canvas>
         <div class="page">
+            <a class="skip-link" href="#main-content">Skip to main content</a>
             <div class="page-nav-row">
                 <nav>
                     <ul>
@@ -28,16 +29,16 @@
                     <span class="motion-toggle-label">Pause background</span>
                 </button>
             </div>
-            <main>
+            <main id="main-content" tabindex="-1">
                 <h1>${title}</h1>
                 ${self.body()}
             </main>
             <hr>
             <footer>
-                <img loading="lazy" width="88" height="31" fetchpriority="low" src="/images/emacs.gif" style="image-rendering: pixelated"/>
-                <img loading="lazy" width="88" height="31" fetchpriority="low" src="/images/sanehtml.gif" style="image-rendering: pixelated"/>
-                <img loading="lazy" width="88" height="31" fetchpriority="low" src="/images/firefox3.gif" style="image-rendering: pixelated"/>
-                <img loading="lazy" width="80" height="15" fetchpriority="low" src="/images/ccby.png" style="image-rendering: pixelated"/>
+                <img loading="lazy" width="88" height="31" fetchpriority="low" src="/images/emacs.gif" style="image-rendering: pixelated" alt=""/>
+                <img loading="lazy" width="88" height="31" fetchpriority="low" src="/images/sanehtml.gif" style="image-rendering: pixelated" alt=""/>
+                <img loading="lazy" width="88" height="31" fetchpriority="low" src="/images/firefox3.gif" style="image-rendering: pixelated" alt=""/>
+                <img loading="lazy" width="80" height="15" fetchpriority="low" src="/images/ccby.png" style="image-rendering: pixelated" alt="Creative Commons Attribution (CC BY) license"/>
             </footer>
         </div>
     </body>
