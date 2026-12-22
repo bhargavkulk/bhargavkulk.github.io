@@ -203,7 +203,7 @@ a:not(.self)::after {
 
 a[href^="https://www.youtube.com/"]::after,
 a[href^="https://youtu.be/"]::after {
-    background: red;
+    background: #ee0000;
     content: "YT";
 }
 
@@ -213,18 +213,18 @@ a[href^="https://github.com/"]::after {
 }
 
 a[href^="https://bsky.app/"]::after {
-    background: #1185fe;
+    background: #0f75e0;
     content: "BS";
 }
 
 a[href^="https://mastodon.social/"]::after {
-    background: #6364ff;
+    background: #6162fa;
     content: "MST";
 }
 
 a[href^="https://en.wikipedia.org/"]::after,
 a[href^="https://de.wikipedia.org/"]::after {
-    background: #939598;
+    background: #757679;
     content: "WIKI";
 }
 
