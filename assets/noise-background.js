@@ -6,7 +6,7 @@ const motionPreference = window.matchMedia('(prefers-reduced-motion: reduce)')
 const darkMode = window.matchMedia('(prefers-color-scheme: dark)')
 const characters = '  .:-='
 const fontSize = 12
-const font = `${fontSize}px monospace`
+const font = `${fontSize}px ${getComputedStyle(canvas).fontFamily}`
 const speed = 2
 const scaleX = 3.45
 const scaleY = 2
@@ -121,6 +121,8 @@ async function syncBackground() {
 
     if (!noise3D) {
         const { createNoise3D } = await import('./vendor/simplex-noise/simplex-noise.js')
+        // Canvas text does not redraw when a web font arrives late.
+        await document.fonts.load(font).catch(() => {})
         if (currentGeneration !== generation || !desktop.matches || document.hidden) return
         noise3D = createNoise3D()
     }

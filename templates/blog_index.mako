@@ -6,8 +6,8 @@ from date_utils import format_date_attr, parse_org_date
 %>
 
 <div class="subtitle">
-    <a href="/blog_index_rss.xml" style="font-family: monospace">[rss]</a>
-    <a href="/blog_index_atom.xml" style="font-family: monospace">[atom]</a>
+    <a href="/blog_index_rss.xml">[rss]</a>
+    <a href="/blog_index_atom.xml">[atom]</a>
 </div>
 
 <table>
