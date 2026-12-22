@@ -44,8 +44,54 @@ body {
     padding: 1rem;
 }
 
+.page-nav-row {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 1rem;
+}
+
+.motion-toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3em;
+    padding: 0.125em 0.375em;
+    border: 0;
+    background: Canvas;
+    color: CanvasText;
+    font-family: var(--mono-fonts);
+    font-size: 0.75em;
+    line-height: 1.2;
+    text-decoration: underline;
+    white-space: nowrap;
+    cursor: pointer;
+}
+
+.motion-toggle[hidden] {
+    display: none;
+}
+
+@media (min-width: 1248px) {
+    .motion-toggle:not([hidden]) {
+        position: fixed;
+        z-index: 2;
+        right: 1rem;
+        bottom: 1rem;
+    }
+}
+
 @media (max-width: 840px) {
     .noise-background {
+        display: none;
+    }
+
+    .motion-toggle {
+        display: none;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .motion-toggle {
         display: none;
     }
 }

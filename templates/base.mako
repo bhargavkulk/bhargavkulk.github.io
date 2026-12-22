@@ -13,15 +13,21 @@
     <body>
         <canvas class="noise-background" aria-hidden="true"></canvas>
         <div class="page">
-            <nav>
-                <ul>
-                    <li><a href="/"><code>/home</code></a></li>
-                    <li><a href="/blog"><code>/blog</code></a></li>
-                    <li><a href="/garden"><code>/garden</code></a></li>
-                    <li><a href="/research"><code>/research</code></a></li>
-                    <li><a href="/cv"><code>/cv</code></a></li>
-                </ul>
-            </nav>
+            <div class="page-nav-row">
+                <nav>
+                    <ul>
+                        <li><a href="/"><code>/home</code></a></li>
+                        <li><a href="/blog"><code>/blog</code></a></li>
+                        <li><a href="/garden"><code>/garden</code></a></li>
+                        <li><a href="/research"><code>/research</code></a></li>
+                        <li><a href="/cv"><code>/cv</code></a></li>
+                    </ul>
+                </nav>
+                <button class="motion-toggle" type="button" aria-label="Pause background animation" hidden>
+                    <span class="motion-toggle-icon" aria-hidden="true">⏸</span>
+                    <span class="motion-toggle-label">Pause background</span>
+                </button>
+            </div>
             <main>
                 <h1>${title}</h1>
                 ${self.body()}
