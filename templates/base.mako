@@ -6,6 +6,7 @@
         <meta name="fediverse:creator" content="@bhargavkk@mastodon.social">
         <title>${title}</title>
         <link rel="me" href="https://mastodon.social/@bhargavkk">
+        <link rel="stylesheet" href="/fonts.css">
         <link rel="stylesheet" href="/style.css">
         <script type="module" src="/noise-background.js"></script>
         <%block name="head_extra"></%block>
