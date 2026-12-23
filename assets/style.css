@@ -87,6 +87,21 @@ body {
     display: none;
 }
 
+.motion-toggle::before {
+    content: "";
+    width: 0.25em;
+    height: 0.75em;
+    border-inline: 0.1875em solid currentColor;
+}
+
+.motion-toggle.paused::before {
+    width: 0;
+    height: 0;
+    border: 0.375em solid transparent;
+    border-right: 0;
+    border-left: 0.625em solid currentColor;
+}
+
 @media (min-width: 1248px) {
     .motion-toggle:not([hidden]) {
         position: fixed;

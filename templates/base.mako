@@ -25,7 +25,6 @@
                 </nav>
                 <canvas class="noise-background" aria-hidden="true"></canvas>
                 <button class="motion-toggle" type="button" aria-label="Pause background animation" hidden>
-                    <span class="motion-toggle-icon" aria-hidden="true">⏸</span>
                     <span class="motion-toggle-label">Pause background</span>
                 </button>
             </div>

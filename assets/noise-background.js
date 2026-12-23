@@ -247,7 +247,7 @@ function draw(frame) {
 function updateMotionToggle() {
     const action = userPaused ? 'Resume' : 'Pause'
     motionToggle.hidden = motionPreference.matches
-    motionToggle.querySelector('.motion-toggle-icon').textContent = userPaused ? '▶' : '⏸'
+    motionToggle.classList.toggle('paused', userPaused)
     motionToggle.querySelector('.motion-toggle-label').textContent = `${action} background`
     motionToggle.setAttribute('aria-label', `${action} background animation`)
 }
