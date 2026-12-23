@@ -11,7 +11,6 @@
         <%block name="head_extra"></%block>
     </head>
     <body>
-        <canvas class="noise-background" aria-hidden="true"></canvas>
         <div class="page">
             <a class="skip-link" href="#main-content">Skip to main content</a>
             <div class="page-nav-row">
@@ -24,6 +23,7 @@
                         <li><a href="/cv"><code>/cv</code></a></li>
                     </ul>
                 </nav>
+                <canvas class="noise-background" aria-hidden="true"></canvas>
                 <button class="motion-toggle" type="button" aria-label="Pause background animation" hidden>
                     <span class="motion-toggle-icon" aria-hidden="true">⏸</span>
                     <span class="motion-toggle-label">Pause background</span>

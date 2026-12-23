@@ -24,6 +24,7 @@ let lastFrameTime = 0
 let animationFrameId = 0
 let generation = 0
 let userPaused = false
+let inView = false
 let width = 0
 let height = 0
 let cellWidth = 0
@@ -180,8 +181,9 @@ function resizeCanvas() {
 
     // Bound both the number of sampled characters and the backing store on large displays.
     const gutterArea = (bounds.width - pageBounds.width) * bounds.height
-    const scale = Math.sqrt(Math.max(1, gutterArea / 650_000))
-    const pixelRatio = Math.min(window.devicePixelRatio || 1, Math.sqrt(4_000_000 / (bounds.width * bounds.height)))
+    const scale = desktop.matches ? Math.sqrt(Math.max(1, gutterArea / 650_000)) : 2 / 3
+    const maxRatio = desktop.matches ? Math.sqrt(4_000_000 / (bounds.width * bounds.height)) : 2
+    const pixelRatio = Math.min(window.devicePixelRatio || 1, maxRatio)
     const backingWidth = Math.round(bounds.width * pixelRatio)
     const backingHeight = Math.round(bounds.height * pixelRatio)
     if (canvas.width !== backingWidth) canvas.width = backingWidth
@@ -198,7 +200,7 @@ function resizeCanvas() {
     cellWidth = metrics.width
     const ascent = metrics.fontBoundingBoxAscent ?? fontSize * 0.8
     const descent = metrics.fontBoundingBoxDescent ?? fontSize * 0.2
-    lineHeight = Math.ceil(ascent + descent + 2)
+    lineHeight = desktop.matches ? Math.ceil(ascent + descent + 2) : height / 8
     baselineOffset = (lineHeight - ascent - descent) / 2 + ascent
     rows = Math.ceil(height / lineHeight)
 
@@ -209,16 +211,19 @@ function resizeCanvas() {
 function drawGutter(frame, edge, gutterWidth, align) {
     const columns = Math.ceil(gutterWidth / cellWidth)
     const start = align === 'right' ? edge - columns * cellWidth : edge
+    // On phones, crop a strip from a wider field so the cells stay legible.
+    const fieldWidth = desktop.matches ? width : Math.max(width, 900)
+    const fieldHeight = desktop.matches ? height : fieldWidth / 2
     context.textAlign = align
 
     for (let row = 0; row < rows; row++) {
         const py = row * lineHeight
-        const ny = row / rows
+        const ny = desktop.matches ? row / rows : (py + (fieldHeight - height) / 2) / fieldHeight
         let text = ''
 
         for (let column = 0; column < columns; column++) {
             const x = start + (column + 0.5) * cellWidth
-            const value = sample(x / width, ny, frame)
+            const value = sample(x / fieldWidth, ny, frame)
             const level = Math.max(0, Math.min(1, (value + 1) / 2))
             const index = Math.min(characters.length - 1, Math.floor(level * characters.length))
             text += characters[index]
@@ -230,6 +235,10 @@ function drawGutter(frame, edge, gutterWidth, align) {
 
 function draw(frame) {
     context.clearRect(0, 0, width, height)
+    if (!desktop.matches) {
+        drawGutter(frame, 0, width, 'left')
+        return
+    }
     // Keep partial cells at the viewport edges, away from the article.
     drawGutter(frame, pageLeft, pageLeft, 'right')
     drawGutter(frame, pageRight, width - pageRight, 'left')
@@ -237,7 +246,7 @@ function draw(frame) {
 
 function updateMotionToggle() {
     const action = userPaused ? 'Resume' : 'Pause'
-    motionToggle.hidden = !desktop.matches || motionPreference.matches
+    motionToggle.hidden = motionPreference.matches
     motionToggle.querySelector('.motion-toggle-icon').textContent = userPaused ? '▶' : '⏸'
     motionToggle.querySelector('.motion-toggle-label').textContent = `${action} background`
     motionToggle.setAttribute('aria-label', `${action} background animation`)
@@ -251,10 +260,11 @@ function stopAnimation() {
 
 function animate(timestamp) {
     animationFrameId = 0
-    if (!desktop.matches || motionPreference.matches || document.hidden || userPaused) return
+    if (!inView || motionPreference.matches || document.hidden || userPaused) return
 
     const elapsed = timestamp - lastFrameTime
-    if (elapsed >= frameInterval - 1) {
+    const interval = desktop.matches ? frameInterval : 1000 / 10
+    if (elapsed >= interval - 1) {
         currentFrame += Math.min(elapsed, 250) / frameInterval
         draw(currentFrame)
         lastFrameTime = timestamp
@@ -268,23 +278,17 @@ async function syncBackground() {
     stopAnimation()
     updateMotionToggle()
 
-    if (!desktop.matches) {
-        canvas.width = 0
-        canvas.height = 0
-        return
-    }
-    if (document.hidden) return
+    if (!inView || document.hidden) return
 
     if (!sample) {
         // Canvas text does not redraw when a web font arrives late.
         await document.fonts.load(font).catch(() => {})
-        if (currentGeneration !== generation || !desktop.matches || document.hidden) return
+        if (currentGeneration !== generation) return
         const field = await createField()
         if (currentGeneration !== generation) return
         sample = field
     }
 
-    if (currentGeneration !== generation || !desktop.matches || document.hidden) return
     resizeCanvas()
     draw(currentFrame)
 
@@ -295,7 +299,7 @@ async function syncBackground() {
 }
 
 function resizeBackground() {
-    if (!desktop.matches || document.hidden || !sample) return
+    if (!inView || document.hidden || !sample) return
     resizeCanvas()
     draw(currentFrame)
 }
@@ -314,4 +318,7 @@ motionToggle.addEventListener('click', () => {
     handleBackgroundChange()
 })
 
-handleBackgroundChange()
+new IntersectionObserver(([entry]) => {
+    inView = entry.isIntersecting
+    handleBackgroundChange()
+}).observe(canvas)

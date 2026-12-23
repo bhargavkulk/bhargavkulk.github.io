@@ -96,12 +96,37 @@ body {
     }
 }
 
-@media (max-width: 840px) {
-    .noise-background {
-        display: none;
+@media (width < 841px) {
+    .page-nav-row {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto;
+        align-items: center;
+        gap: 0;
+    }
+
+    nav {
+        grid-column: 1 / -1;
+    }
+
+    nav ul {
+        flex-wrap: wrap;
+    }
+
+    .page-nav-row .noise-background {
+        position: static;
+        height: 72px;
+        color: color-mix(in srgb, CanvasText 52%, Canvas);
     }
 
     .motion-toggle {
+        width: 40px;
+        height: 44px;
+        justify-content: center;
+        font-size: 1rem;
+        text-decoration: none;
+    }
+
+    .motion-toggle-label {
         display: none;
     }
 }
@@ -340,6 +365,8 @@ a[href^="https://www.linkedin.com/"]::after {
 }
 
 @media print {
+    .noise-background,
+    .motion-toggle,
     nav,
     hr:has(+ footer),
     footer {
