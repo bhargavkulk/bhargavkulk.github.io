@@ -1,0 +1,82 @@
+#+title:      Monads
+#+date:       [2026-12-24 Thu 16:46]
+#+identifier: 20261224T164636
+
+* What is a monad?
+
+A monad is a way to structure and abstract away computation.
+There are also monads in category theory, but this relationship is unclear to me.
+So my notes will be largely disconnected from category theory.
+I will specifically use monads to model failure.
+
+All of the code will be in Lean4.
+For now, a monad is a typeclass with 2 methods, =pure= and =bind=.
+I'm putting my versions in a namespace since Lean already defines these names.
+
+#+begin_src lean
+class Monad (m : Type → Type) where
+  pure : α → m α
+  bind : m α → (α → m β) → m β
+#+end_src
+
+Then consider a simple =Option= type:
+
+#+begin_src lean
+inductive Option (α : Type u) where
+  | none : Option α
+  | some (val : α) : Option α
+#+end_src
+
+We can define =Option= as an instance of a =Monad=.
+
+#+begin_src lean
+instance : Monad Option where
+  pure x := .some x
+  bind opt next :=
+    match opt with
+    | .none => .none
+    | .some x => next x
+#+end_src
+
+* Modelling failure
+
+Say I want to divide a number by whatever is in a string.
+The string might not be a number, or it might be zero.
+I'll use Lean's built-in =Option= from here on.
+
+#+begin_src lean
+def divide (n d : Nat) : Option Nat :=
+  if d == 0 then none else pure (n / d)
+
+def divideByString (n : Nat) (s : String) : Option Nat :=
+  s.toNat? >>= fun d => divide n d
+
+#eval divideByString 12 "3"   -- some 4
+#eval divideByString 12 "hi"  -- none
+#eval divideByString 12 "0"   -- none
+#+end_src
+
+=>>== is notation for =bind=.
+
+* Do notation
+
+Here's the same thing with do-notation:
+
+#+begin_src lean
+def divideByStringDo (n : Nat) (s : String) : Option Nat := do
+  let d ← s.toNat?
+  divide n d
+#+end_src
+
+* The monad laws
+
+There are also 3 rules that =pure= and =bind= are supposed to follow:
+
+#+begin_src
+1. pure a >>= h ≡ h a
+2. m >>= pure ≡ m
+3. (m >>= g) >>= h ≡ m >>= (λx -> g x >>= h)
+#+end_src
+
+In Lean, while the =Monad= interface does not enforce these laws, the =LawfulMonad= interface does.
+Use that if you need to prove something about your monad.
