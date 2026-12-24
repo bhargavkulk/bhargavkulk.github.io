@@ -34,3 +34,6 @@
   #+end_src
   This adds your key to Keychain, so whenever you ssh you dont have to enter your passphrase again
   and again.
+  #+begin_alert
+  MacOS SSH does not currently support mldsa44-ed25519 keys, so this will not work
+  #+end_alert
