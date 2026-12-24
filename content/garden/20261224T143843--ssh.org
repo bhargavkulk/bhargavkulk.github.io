@@ -1,0 +1,36 @@
+#+title:      SSH
+#+date:       [2026-12-24 Thu 14:38]
+#+identifier: 20261224T143843
+
+* Creating keys
+
+- use =ssh-keygen= to create keys:
+  #+begin_src bash
+  ssh-keygen -t mldsa44-ed25519 -C "github"
+  #+end_src
+  =-t= is the scheme used to create the key, =-C= is the comment attached to the key, =-f= is the name of
+  the file they key is saved in (use this if for some reason you need a second key, ideally you make
+  one key, per scheme, per device). This saves =id_mldsa44_ed25519_github= and
+  =id_mldsa44_ed25519_github.pub= in =~/.ssh=.
+- Then you pass the contents of =id_mldsa44_ed25519_github.pub= to github or whatever service needs
+  the ssh key.
+- Then in your =~/.ssh/config= file you add:
+  #+begin_src conf
+  Host github.com
+    AddKeysToAgent yes
+    UseKeychain yes
+    IdentityFile ~/.ssh/id_mldsa44_ed25519_github
+  #+end_src
+  #+begin_alert
+  Github still does not support Post Quantum keys. They are an unserious platform. Use something
+  else like [[https://tangled.org][Tangled]] or [[https://codeberg.org/][Codeberg]].
+  #+end_alert
+- To authenticate, your ssh server encrypts a message using your public key, then you (ssh client)
+  show that you are the owner of the key by decrypting it using the private key that only you
+  (should) have.
+- If on macOS, consider running:
+  #+begin_src bash
+  ssh-add --apple-use-keychain ~/.ssh/id_mldsa44_ed25519
+  #+end_src
+  This adds your key to Keychain, so whenever you ssh you dont have to enter your passphrase again
+  and again.
